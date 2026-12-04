@@ -23,9 +23,9 @@ A lightweight, **100% browser-rendered, mobile-first** test app for checking exa
 
 ## 📸 Screenshots
 
-| ☀️ Search Result (Light) | 🌙 Batch Range Settings (Dark) |
-| :---: | :---: |
-| <img src="screenshots/mobile_light.png" alt="Search Result Light Mode" width="320"> | <img src="screenshots/mobile_dark.png" alt="Batch Range Dark Mode" width="320"> |
+| ☀️ Search Result | 🔢 Batch Range | 🌙 Settings (Dark) |
+| :---: | :---: | :---: |
+| <img src="screenshots/mobile_light.png" alt="Search Result" width="260"> | <img src="screenshots/mobile_batch.png" alt="Batch Range" width="260"> | <img src="screenshots/mobile_dark.png" alt="Settings Dark Mode" width="260"> |
 
 ---
 
