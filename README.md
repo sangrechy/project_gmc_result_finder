@@ -1,79 +1,71 @@
-# FastResults - Unofficial TNMGRMU Result Viewer
+# ⚡ FastResults
 
-> [!IMPORTANT]
-> **Legal Disclaimer**: FastResults is an independent, **unofficial** educational utility developed for students to look up publicly accessible exam results. This project is **NOT affiliated with, authorized, maintained, sponsored, or endorsed by The Tamil Nadu Dr. M.G.R. Medical University (TNMGRMU)**. All official inquiries, mark sheets, and certifications must be accessed through the official university portal at [www.tnmgrmu.ac.in](https://www.tnmgrmu.ac.in).
+A lightweight, **100% browser-rendered, mobile-first** test app for checking exam results directly in your browser—with **zero servers, zero databases, zero caching, and zero data storage**.
 
-An ultra-clean, high-performance Python backend and modern **Neumorphism (Soft UI)** web platform for querying TNMGRMU Exam Results.
-
----
-
-## Features
-
-- **Live University Results**: Directly queries examination endpoints with zero mock fallbacks.
-- **IPv4 Connection Optimization**: Enforces IPv4 socket resolution (`14.139.177.26`), preventing NAT64 IPv6 connection timeouts.
-- **Real-Time Streaming Batch**: Real-time progress bar formatted as `X% (Y out of Z data collected)` via Server-Sent Events (SSE).
-- **Export Options**: Download batch results directly in `.csv` or formatted `.xlsx` (Excel) workbooks.
-- **Two-Tier Cache Engine**: L1 Memory LRU + L2 SQLite database (`data/results_cache.db`) for instant repeat lookups.
-- **Tactile Neumorphic UI**: Soft UI dual-shadow interface with responsive Light and Dark themes.
+### 🌐 Live App
+👉 **[https://project-gmc-result-finder.studentcouncil26gmchtrl.workers.dev/](https://project-gmc-result-finder.studentcouncil26gmchtrl.workers.dev/)**
 
 ---
 
-## Directory Structure
+## ✨ Features
 
-```
+- **📱 Mobile-First Phone UI**: Tactile Soft UI built for phones with safe-area support, PWA home-screen install (`manifest.json`), and responsive desktop scaling.
+- **🔒 Zero Data Storage**: No backend server, no database, no cache, no `localStorage`, no `sessionStorage`, no cookies, and no analytics. Every lookup is 100% live and cleared when you hit **Clear** or close the tab.
+- **🔢 Batch Range & Custom List Lookup**: Check a contiguous `Start → End` roll range or paste a custom list of roll numbers directly in your browser with configurable **Parallel Requests** (`1–5`), **Delay**, **Skip Not Found**, live progress bar, and **Stop** button.
+- **📥 Client-Side CSV & Styled Excel (`.xlsx`) Export**: Export results directly from your browser as `.csv` or a styled `.xlsx` workbook (navy headers, color-coded `PASS`/`FAIL` cells, formatted columns) with zero external libraries or servers.
+- **🔎 In-Memory Search, Filter & Sort**: Filter retrieved records by roll/name/college, `All / PASS / FAIL` pills, sort by marks or status, and tap any record to view its full subject & marks-in-words breakdown.
+- **☁️ Cloudflare Pages Free Tier Ready**: 100% static HTML, CSS, and vanilla JS (~50 KB total + 3.8 KB icon). Uses **0 Cloudflare Worker invocations** and takes advantage of Cloudflare's **unlimited static bandwidth and requests**.
+- **🗂️ Multi-Term Switcher**: Automatically shows tappable term pills when multiple exam terms are available.
+- **🌓 Auto Light & Dark Mode**: Matches your phone's system theme with a one-tap toggle.
+- **🖨️ Print / Save PDF**: Clean print layout for saving results as PDF directly from your browser.
+
+---
+
+## 📸 Screenshots
+
+| ☀️ Search Result (Light) | 🌙 Batch Range Settings (Dark) |
+| :---: | :---: |
+| <img src="screenshots/mobile_light.png" alt="Search Result Light Mode" width="320"> | <img src="screenshots/mobile_dark.png" alt="Batch Range Dark Mode" width="320"> |
+
+---
+
+## 📁 Project Structure
+
+```text
 project_gmc_result_finder/
-├── app/
-│   ├── api/
-│   │   ├── endpoints.py      # Isolated URL constants & builders
-│   │   ├── network.py        # Socket patcher for IPv4 connectivity
-│   │   ├── caller.py         # Standalone API request functions
-│   │   └── parsers.py        # Response parsers
-│   ├── cache.py              # Two-tier cache engine (Memory + SQLite)
-│   ├── client.py             # Multi-step orchestrator client
-│   ├── config.py             # Server & network configuration
-│   ├── models.py             # Pydantic schemas
-│   └── routes.py             # FastAPI REST endpoints & SSE stream
-├── static/
-│   ├── app.js                # Frontend logic & SSE stream reader
-│   ├── index.html            # Neumorphic dashboard template
-│   ├── style.css             # Soft UI stylesheet
-│   └── header.png            # Logo & favicon
-├── data/                     # Local SQLite cache storage
-├── main.py                   # FastAPI server & CLI utility
-├── requirements.txt          # Dependencies
-├── run.bat                   # Windows launch script
-├── ai.readme                 # AI & developer architectural reference
+├── index.html          # Mobile-first single-page app
+├── style.css           # Soft UI stylesheet (Light, Dark & Print modes)
+├── app.js              # Pure client-side fetch, range worker & .xlsx/.csv exporter
+├── manifest.json       # PWA manifest for mobile "Add to Home Screen"
+├── _headers            # Cloudflare Pages caching & privacy headers
+├── icon.png            # Optimized 3.8 KB app icon
+├── screenshots/        # Clean mobile UI screenshots (Light & Dark)
 └── README.md
 ```
 
 ---
 
-## Quick Start
+## ☁️ Deploy on Cloudflare Pages (Free Tier)
 
-### 1. Launch Web Server
-Double-click `run.bat` or execute:
-```powershell
-python main.py serve
-```
-- Web Application: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-- API Documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-
-### 2. CLI Commands
-```powershell
-# Query a single registration number
-python main.py get <REGISTRATION_NUMBER>
-
-# Force fresh lookup bypassing local cache
-python main.py get <REGISTRATION_NUMBER> --refresh
-
-# Batch query a roll number range
-python main.py batch <START_ROLL> <END_ROLL> --csv results.csv
-
-# Clear local cache
-python main.py clear-cache
-```
+1. Open **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Select this repository and set:
+   - **Framework preset:** `None`
+   - **Build command:** *(leave empty)*
+   - **Build output directory:** `/`
+3. Click **Save and Deploy**.
 
 ---
 
-## Technical Documentation
-For AI and developer reference without inline comments, see [ai.readme](ai.readme).
+## 💻 Local Preview
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://127.0.0.1:8000/`.
+
+---
+
+## 📄 License
+
+See [LICENSE](LICENSE) for details.

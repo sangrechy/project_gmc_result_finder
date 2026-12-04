@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#e6ebf4" id="themeColorMeta">
+    <meta name="description" content="FastResults browser result viewer.">
+    <meta name="referrer" content="no-referrer">
+    <title>FastResults</title>
+    <link rel="preconnect" href="https://cms2api.tnmgrmu.ac.in" crossorigin>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <img src="icon.png" alt="FastResults" width="36" height="36">
+                </div>
+                <div class="brand-text">
+                    <h1>FastResults</h1>
+                </div>
+            </div>
+
+            <button id="themeToggle" class="icon-btn" type="button" title="Switch Theme" aria-label="Switch Theme">
+                <span id="themeIcon" aria-hidden="true">🌙</span>
+            </button>
+        </header>
+
+        <nav class="tab-bar no-print" role="tablist" aria-label="Lookup Mode">
+            <button type="button" class="tab-btn active" data-tab="singleTab" role="tab" aria-selected="true">
+                Search Result
+            </button>
+            <button type="button" class="tab-btn" data-tab="batchTab" role="tab" aria-selected="false">
+                Batch Range
+            </button>
+        </nav>
+
+        <main class="main-content">
+            <!-- SINGLE SEARCH TAB -->
+            <section id="singleTab" class="tab-panel active" role="tabpanel">
+                <div class="card search-card">
+                    <h2 class="section-title">Student Result Query</h2>
+
+                    <form id="searchForm" class="search-form" novalidate>
+                        <div class="input-wrap">
+                            <input
+                                type="text"
+                                id="regNoInput"
+                                class="nm-input"
+                                inputmode="numeric"
+                                enterkeyhint="search"
+                                placeholder="Enter Registration / Roll Number"
+                                autocomplete="off"
+                                autocorrect="off"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                required
+                                aria-label="Registration or Roll Number"
+                            >
+                            <button type="button" id="clearInputBtn" class="input-clear hidden" aria-label="Clear input">✕</button>
+                        </div>
+
+                        <button type="submit" id="searchBtn" class="btn-primary">
+                            <span id="searchBtnLabel">Get Result</span>
+                        </button>
+                    </form>
+
+                    <div id="loadingBox" class="loading-box hidden" role="status" aria-live="polite">
+                        <div class="spinner" aria-hidden="true"></div>
+                        <p id="loadingText" class="loading-text">Connecting...</p>
+                    </div>
+
+                    <div id="errorBox" class="error-box hidden" role="alert">
+                        <p id="errorText" class="error-text"></p>
+                        <button type="button" id="retryBtn" class="btn-ghost-sm">Try Again</button>
+                    </div>
+                </div>
+
+                <div id="resultSection" class="result-section hidden" aria-live="polite">
+                    <div id="termBar" class="term-bar hidden" aria-label="Available Terms">
+                        <span class="term-bar-label">Term</span>
+                        <div id="termChips" class="term-chips"></div>
+                    </div>
+
+                    <article class="card student-card">
+                        <div class="student-top">
+                            <div class="student-identity">
+                                <h3 id="studentName" class="student-name"></h3>
+                                <span id="studentReg" class="reg-pill"></span>
+                                <p id="studentCollege" class="student-college"></p>
+                                <p id="studentCourse" class="student-course"></p>
+                            </div>
+
+                            <div class="score-summary">
+                                <div id="overallBadge" class="result-badge"></div>
+                                <div id="overallMarks" class="overall-pct"></div>
+                            </div>
+                        </div>
+
+                        <div class="meta-grid">
+                            <div class="meta-item">
+                                <span class="meta-label">Exam Session</span>
+                                <span id="examSession" class="meta-value"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Course Term</span>
+                                <span id="termName" class="meta-value"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Regulation</span>
+                                <span id="regulation" class="meta-value"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Published</span>
+                                <span id="publishDate" class="meta-value"></span>
+                            </div>
+                        </div>
+
+                        <div class="action-row no-print">
+                            <button type="button" id="printBtn" class="btn-secondary">🖨️ Print / Save PDF</button>
+                            <button type="button" id="clearResultBtn" class="btn-secondary btn-danger-soft">✕ Clear</button>
+                        </div>
+                    </article>
+
+                    <div class="subjects-header">
+                        <h4 class="subjects-title">Subject Breakdown</h4>
+                        <span id="subjectCount" class="subject-count"></span>
+                    </div>
+
+                    <div id="subjectsList" class="subjects-list"></div>
+                </div>
+            </section>
+
+            <!-- BATCH RANGE TAB -->
+            <section id="batchTab" class="tab-panel" role="tabpanel">
+                <div class="card search-card">
+                    <h2 class="section-title">Batch Result Range Query</h2>
+
+                    <div class="mode-pills" role="group" aria-label="Input Mode">
+                        <button type="button" class="term-chip active" data-batch-mode="range">Roll Range</button>
+                        <button type="button" class="term-chip" data-batch-mode="list">Custom List</button>
+                    </div>
+
+                    <form id="batchForm" class="batch-form" novalidate>
+                        <div id="rangeInputsBox" class="range-inputs">
+                            <input
+                                type="text"
+                                id="startReg"
+                                class="nm-input"
+                                inputmode="numeric"
+                                placeholder="Start Roll Number"
+                                autocomplete="off"
+                                autocorrect="off"
+                                spellcheck="false"
+                                aria-label="Start Roll Number"
+                            >
+                            <input
+                                type="text"
+                                id="endReg"
+                                class="nm-input"
+                                inputmode="numeric"
+                                placeholder="End Roll Number"
+                                autocomplete="off"
+                                autocorrect="off"
+                                spellcheck="false"
+                                aria-label="End Roll Number"
+                            >
+                        </div>
+
+                        <div id="listInputsBox" class="hidden">
+                            <textarea
+                                id="customRollList"
+                                class="nm-textarea"
+                                rows="3"
+                                placeholder="Enter roll numbers separated by commas, spaces, or new lines"
+                                autocomplete="off"
+                                autocorrect="off"
+                                spellcheck="false"
+                                aria-label="Custom Roll Number List"
+                            ></textarea>
+                        </div>
+
+                        <details class="settings-box">
+                            <summary class="settings-summary">⚙️ Range Settings</summary>
+                            <div class="settings-grid">
+                                <label class="setting-field">
+                                    <span class="setting-label">Parallel Requests</span>
+                                    <select id="concurrencySelect" class="nm-select">
+                                        <option value="1">1 (Slow / Safest)</option>
+                                        <option value="2">2 (Balanced)</option>
+                                        <option value="3" selected>3 (Default)</option>
+                                        <option value="5">5 (Fast)</option>
+                                    </select>
+                                </label>
+                                <label class="setting-field">
+                                    <span class="setting-label">Delay Between Batches</span>
+                                    <select id="delaySelect" class="nm-select">
+                                        <option value="0" selected>0 ms (Instant)</option>
+                                        <option value="250">250 ms</option>
+                                        <option value="500">500 ms</option>
+                                        <option value="1000">1000 ms</option>
+                                    </select>
+                                </label>
+                                <label class="setting-field">
+                                    <span class="setting-label">Skip Not Found</span>
+                                    <select id="skipMissingSelect" class="nm-select">
+                                        <option value="no" selected>Show All</option>
+                                        <option value="yes">Hide Missing / Errors</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </details>
+
+                        <div class="batch-actions">
+                            <button type="submit" id="batchStartBtn" class="btn-primary">
+                                <span id="batchBtnLabel">Start Batch Query</span>
+                            </button>
+                            <button type="button" id="batchStopBtn" class="btn-secondary btn-danger-soft hidden">
+                                ⏹ Stop
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="batchErrorBox" class="error-box hidden" role="alert">
+                        <p id="batchErrorText" class="error-text"></p>
+                    </div>
+
+                    <div id="batchProgressBox" class="progress-box hidden" aria-live="polite">
+                        <div class="progress-track">
+                            <div id="batchProgressFill" class="progress-fill"></div>
+                        </div>
+                        <div class="progress-meta">
+                            <span id="batchProgressText" class="progress-text">0% (0 / 0)</span>
+                            <span id="batchPercentPill" class="status-pill pass">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="batchResultsSection" class="result-section hidden" aria-live="polite">
+                    <div class="card batch-summary-card">
+                        <div class="batch-summary-top">
+                            <div>
+                                <h3 class="section-title">Retrieved Student Records</h3>
+                                <p id="batchStatsText" class="section-sub" style="margin-bottom: 0;"></p>
+                            </div>
+                        </div>
+
+                        <div class="batch-tools">
+                            <input
+                                type="text"
+                                id="batchSearchInput"
+                                class="nm-input nm-input-sm"
+                                placeholder="Filter by roll, name, or college..."
+                                autocomplete="off"
+                                spellcheck="false"
+                                aria-label="Filter results"
+                            >
+                            <select id="batchSortSelect" class="nm-select" aria-label="Sort results">
+                                <option value="order">Sort: Default</option>
+                                <option value="marks-desc">Marks: High → Low</option>
+                                <option value="marks-asc">Marks: Low → High</option>
+                                <option value="pass-first">Status: PASS First</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-bar">
+                            <button type="button" class="term-chip active" data-filter="ALL">All</button>
+                            <button type="button" class="term-chip" data-filter="PASS">PASS</button>
+                            <button type="button" class="term-chip" data-filter="FAIL">FAIL</button>
+                        </div>
+
+                        <div class="action-row action-row-wrap no-print">
+                            <button type="button" id="exportCsvBtn" class="btn-secondary">📄 Download CSV</button>
+                            <button type="button" id="exportExcelBtn" class="btn-secondary">📊 Download Excel (.xlsx)</button>
+                            <button type="button" id="clearBatchBtn" class="btn-secondary btn-danger-soft">✕ Clear</button>
+                        </div>
+                    </div>
+
+                    <div id="batchResultsList" class="batch-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js" defer></script>
+</body>
+</html>
